@@ -1,1 +1,136 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0814">
+<title>Aliens Voice</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#0b0814;color:white;
+ font-family:Arial,sans-serif;display:flex;justify-content:center;
+ padding:25px 18px;
+}
+.app{width:100%;max-width:430px;text-align:center}
+.brand{color:#b58aff;font-size:13px;letter-spacing:4px;font-weight:bold}
+h1{font-size:30px;letter-spacing:2px;margin:12px 0}
+.sub{color:#aaa;margin-bottom:35px}
+.orb{
+ width:180px;height:180px;margin:25px auto;
+ border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle,#48227a,#171027 65%,#0b0814);
+ border:2px solid #9c63ed;
+ box-shadow:0 0 35px #873bdb88,inset 0 0 30px #873bdb55;
+}
+.mic{font-size:65px}
+.status{color:#c7a8ff;font-size:14px;margin:18px}
+button{
+ border:0;border-radius:14px;padding:16px 22px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+.activate{background:#9b5de5;color:white;width:100%;box-shadow:0 0 20px #9b5de555}
+.panel{
+ margin-top:25px;padding:20px;border:1px solid #392850;
+ border-radius:18px;background:#171122;text-align:left
+}
+.response{color:#e8dcff;min-height:48px;line-height:1.5}
+input{
+ width:100%;padding:15px;margin-top:15px;border-radius:12px;
+ border:1px solid #594174;background:#0d0916;color:white;font-size:16px
+}
+.send{margin-top:10px;width:100%;background:#302044;color:white}
+.footer{margin-top:35px;color:#71677e;font-size:11px;letter-spacing:2px}
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="brand">ALIENS IA APRESENTA</div>
+ <h1>ALIENS VOICE</h1>
+ <div class="sub">Seu copiloto inteligente.</div>
+
+ <div class="orb"><div class="mic">🎙️</div></div>
+ <div class="status" id="status">Assistente em espera</div>
+ <button class="activate" id="listen">ATIVAR ALIENS</button>
+
+ <section class="panel">
+  <strong>ALIENS</strong>
+  <p class="response" id="response">Olá, piloto! Como posso ajudar?</p>
+  <input id="command" placeholder="Digite um comando..." />
+  <button class="send" id="send">ENVIAR COMANDO</button>
+ </section>
+ <div class="footer">ALIENS IA • PROTÓTIPO 0.1</div>
+</main>
+
+<script>
+const statusText=document.getElementById("status");
+const response=document.getElementById("response");
+const input=document.getElementById("command");
+
+function speak(text){
+ response.textContent=text;
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const voice=new SpeechSynthesisUtterance(text);
+  voice.lang="pt-BR";
+  speechSynthesis.speak(voice);
+ }
+}
+
+function processCommand(text){
+ const c=text.toLowerCase();
+ if(c.includes("música")||c.includes("musica"))
+  return "Vamos preparar sua música. A integração com seu reprodutor virá na próxima etapa.";
+ if(c.includes("ligar")||c.includes("ligação"))
+  return "Entendi. A função de ligações será conectada em uma próxima versão.";
+ if(c.includes("mensagem"))
+  return "Entendi. Ainda precisamos configurar o envio de mensagens.";
+ if(c.includes("mapa")||c.includes("navegar")||c.includes("endereço"))
+  return "Vamos preparar sua navegação. Essa integração será adicionada depois.";
+ if(c.includes("olá")||c.includes("ola")||c.includes("alien"))
+  return "Olá! Aqui é o Aliens Voice. Estou pronto, piloto!";
+ if(c.includes("hora"))
+  return "A hora do seu aparelho é " + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ return "Ainda estou aprendendo esse comando. Pode falar de outro jeito?";
+}
+
+function send(){
+ const text=input.value.trim();
+ if(!text)return;
+ speak(processCommand(text));
+ input.value="";
+}
+document.getElementById("send").addEventListener("click",send);
+input.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+
+document.getElementById("listen").addEventListener("click",()=>{
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  statusText.textContent="Voz indisponível neste navegador";
+  speak("O reconhecimento de voz ainda não está disponível neste navegador. Você pode testar digitando um comando.");
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="pt-BR";
+ recognition.interimResults=false;
+ statusText.textContent="Estou ouvindo...";
+ recognition.onresult=e=>{
+  const heard=e.results[0][0].transcript;
+  input.value=heard;
+  speak(processCommand(heard));
+  statusText.textContent="Comando recebido";
+ };
+ recognition.onerror=()=>{
+  statusText.textContent="Não consegui ouvir. Tente novamente.";
+ };
+ recognition.onend=()=>{
+  if(statusText.textContent==="Estou ouvindo...")
+   statusText.textContent="Assistente em espera";
+ };
+ recognition.start();
+});
+</script>
+</body>
+</html>
+
